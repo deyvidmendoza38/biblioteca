@@ -1,0 +1,277 @@
+<div class="pagina">
+  <!-- [1] Título y [13] Nuevo personal -->
+  <div class="cabecera">
+    <h5 class="titulo">GESTION DE PERSONAS</h5>
+    <button type="button" class="btn btn-primary btn-sm" (click)="nuevo()">
+      <i class="bi bi-plus-lg"></i> Nuevo Personal
+    </button>
+  </div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'" role="status">
+      {{ m.texto }}
+    </div>
+  }
+
+  <!-- [2] filtro, [10] tipo de personal, [6] estado -->
+  <div class="filtros">
+    <div class="filtro-texto">
+      <label class="form-label" for="filtro">Buscar persona</label>
+      <div class="input-group">
+        <input id="filtro" class="form-control" [(ngModel)]="filtro" (keyup.enter)="buscar()"
+               placeholder="Nombre y apellidos (presione Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="form-label" for="tipo">Tipo de personal</label>
+      <select id="tipo" class="form-select" [(ngModel)]="tipo" (ngModelChange)="buscar()">
+        <option value="T">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </div>
+
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="estado" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="estado" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="estado" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <!-- [3] tabla -->
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width:70px">Foto</th>
+          <th>Apellidos y Nombres</th>
+          <th class="centro">Estado</th>
+          <th class="centro" title="Modificar">M</th>
+          <th class="centro" title="Baja (eliminar)">B</th>
+          <th class="centro" title="Habilitar">H</th>
+          <th class="centro" title="Ver / imprimir">V</th>
+          <th class="centro" title="Clave de acceso">K</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of personas(); track p.codper) {
+          <tr [class.fila-baja]="p.estado === 0">
+            <td>
+              <div class="avatar">
+                @if (foto(p); as src) {
+                  <img [src]="src" alt="Foto de {{ p.nombre }}" />
+                } @else {
+                  <i class="bi bi-person-fill"></i>
+                }
+              </div>
+            </td>
+            <td>{{ apellidosNombres(p) }}</td>
+            <td class="centro">
+              <span class="pill" [class.pill-ok]="p.estado === 1" [class.pill-baja]="p.estado === 0">
+                <i class="bi" [class.bi-hand-thumbs-up-fill]="p.estado === 1" [class.bi-hand-thumbs-down-fill]="p.estado === 0"></i>
+                {{ p.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+            <td class="centro">
+              <button type="button" class="icono" title="Modificar datos" (click)="editar(p)">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            </td>
+            <td class="centro">
+              @if (p.estado === 1) {
+                <button type="button" class="icono peligro" title="Dar de baja" (click)="pedirBaja(p)">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              }
+            </td>
+            <td class="centro">
+              @if (p.estado === 0) {
+                <button type="button" class="icono" title="Habilitar" (click)="pedirHabilitar(p)">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              }
+            </td>
+            <td class="centro">
+              <button type="button" class="icono" title="Ver / imprimir datos" (click)="ver(p)">
+                <i class="bi bi-printer-fill"></i>
+              </button>
+            </td>
+            <td class="centro">
+              <button type="button" class="icono" [disabled]="p.estado === 0"
+                      [title]="p.tieneAcceso ? 'Modificar datos de acceso' : 'Asignar datos de acceso'"
+                      (click)="abrirAcceso(p)">
+                <i class="bi" [class.bi-lock-fill]="p.tieneAcceso" [class.text-success]="p.tieneAcceso"
+                   [class.bi-unlock-fill]="!p.tieneAcceso" [class.text-danger]="!p.tieneAcceso"></i>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="vacio">
+              @if (cargando()) { Cargando personas... } @else { No hay personas que coincidan con los filtros. }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- [9] paginador -->
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador" aria-label="Paginación">
+        <button type="button" class="ancho" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo; Anterior</button>
+        @for (n of paginas(); track n) {
+          <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button>
+        }
+        <button type="button" class="ancho" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">Siguiente &raquo;</button>
+      </nav>
+    }
+  </div>
+</div>
+
+<!--  B-4.1 / B-4.2 Adicionar / Modificar persona -->
+@if (modal() === 'form') {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cab">{{ esNuevo ? 'Adicionar Nueva Persona' : 'Modificar Datos de la Persona' }}</div>
+      <div class="dialogo-cuerpo">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label" for="f-ci">Cédula</label>
+            <input id="f-ci" class="form-control" inputmode="numeric" maxlength="10" [(ngModel)]="form.ci" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="f-nombre">Nombre *</label>
+            <input id="f-nombre" class="form-control" maxlength="60" [(ngModel)]="form.nombre" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="f-ap">Ap. Paterno</label>
+            <input id="f-ap" class="form-control" maxlength="40" [(ngModel)]="form.ap" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="f-am">Ap. Materno</label>
+            <input id="f-am" class="form-control" maxlength="40" [(ngModel)]="form.am" />
+          </div>
+
+          <div class="col-6">
+            <span class="form-label d-block">Género *</span>
+            <label class="me-3"><input type="radio" name="genero" value="M" [(ngModel)]="form.genero" /> Masculino</label>
+            <label><input type="radio" name="genero" value="F" [(ngModel)]="form.genero" /> Femenino</label>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="f-tipo">Tipo Personal *</label>
+            <select id="f-tipo" class="form-select" [(ngModel)]="form.tipoper">
+              <option value="">Seleccione...</option>
+              <option value="A">Administrativo</option>
+              <option value="P">Público</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <span class="form-label d-block">Foto</span>
+            <div class="foto-fila">
+              <div class="avatar grande">
+                @if (fotoPreview) { <img [src]="fotoPreview" alt="Vista previa" /> } @else if (inicial()) { {{ inicial() }} } @else { <i class="bi bi-person-fill"></i> }
+              </div>
+              <input class="form-control" readonly [value]="fotoFile ? fotoFile.name : ''" placeholder="Sin foto nueva" />
+              <label class="btn btn-outline-secondary mb-0">
+                Browse
+                <input type="file" accept="image/*" hidden (change)="onFotoSeleccionada($event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <table class="table table-sm tel-tabla">
+              <thead><tr><th>Número Telefónico</th><th style="width:44px"></th></tr></thead>
+              <tbody>
+                @for (t of form.telefonos; track t; let i = $index) {
+                  <tr>
+                    <td><i class="bi bi-telephone-fill me-2 tel-ico"></i>{{ t }}</td>
+                    <td><button type="button" class="icono peligro" title="Quitar" (click)="quitarTelefono(i)"><i class="bi bi-x-lg"></i></button></td>
+                  </tr>
+                }
+                <tr>
+                  <td><input class="form-control form-control-sm" maxlength="20" [(ngModel)]="nuevoTel"
+                             (keyup.enter)="agregarTelefono()" placeholder="Nuevo teléfono" /></td>
+                  <td><button type="button" class="icono" title="Agregar teléfono" (click)="agregarTelefono()"><i class="bi bi-plus-circle-fill"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="guardarClick()">
+          {{ esNuevo ? 'Guardar' : 'Modificar' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!--  B-4.5 / B-4.6 Datos de acceso -->
+@if (modal() === 'acceso' && seleccionada) {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo estrecho" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cab">{{ accesoNuevo ? 'Asignar Datos de Acceso' : 'Modificar Datos de Acceso' }}</div>
+      <div class="dialogo-cuerpo">
+        <p class="persona-nombre">{{ apellidosNombres(seleccionada) }}</p>
+        <label class="form-label" for="a-login">Nombre del Usuario</label>
+        <input id="a-login" class="form-control mb-3" maxlength="15" [(ngModel)]="acceso.login" [disabled]="!accesoNuevo" autocomplete="off" />
+        <label class="form-label" for="a-pass">Password</label>
+        <input id="a-pass" type="password" class="form-control mb-3" [(ngModel)]="acceso.passwd" autocomplete="new-password" />
+        <label class="form-label" for="a-pass2">Repetir Password</label>
+        <input id="a-pass2" type="password" class="form-control" [(ngModel)]="acceso.repetirPasswd" autocomplete="new-password" />
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="guardarAccesoClick()">
+          {{ accesoNuevo ? 'Guardar' : 'Modificar' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!--  V: datos completos  -->
+@if (modal() === 'ver' && seleccionada) {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cab">Datos de la Persona</div>
+      <div class="dialogo-cuerpo ver">
+        <div class="avatar grande">
+          @if (foto(seleccionada); as src) { <img [src]="src" alt="Foto" /> } @else { <i class="bi bi-person-fill"></i> }
+        </div>
+        <dl>
+          <dt>Código</dt><dd>{{ seleccionada.codper }}</dd>
+          <dt>Cédula</dt><dd>{{ seleccionada.ci ?? '-' }}</dd>
+          <dt>Nombre completo</dt><dd>{{ apellidosNombres(seleccionada) }}</dd>
+          <dt>Género</dt><dd>{{ seleccionada.genero === 'M' ? 'Masculino' : 'Femenino' }}</dd>
+          <dt>Tipo de personal</dt><dd>{{ seleccionada.tipoper === 'A' ? 'Administrativo' : 'Público' }}</dd>
+          <dt>Estado</dt><dd>{{ seleccionada.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+          <dt>Teléfonos</dt><dd>{{ seleccionada.telefonos.length ? seleccionada.telefonos.join(', ') : '-' }}</dd>
+          <dt>Usuario</dt><dd>{{ seleccionada.login ?? 'Sin acceso' }}</dd>
+        </dl>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-primary" (click)="imprimir()"><i class="bi bi-printer"></i> Imprimir</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cerrar()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!--  B-5 Confirmación  -->
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

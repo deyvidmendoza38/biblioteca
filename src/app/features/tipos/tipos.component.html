@@ -1,0 +1,105 @@
+<div class="pagina">
+  <div class="cabecera">
+    <h5 class="titulo">GESTION DE TIPOS DE MATERIAL</h5>
+    <button type="button" class="btn btn-primary btn-sm" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo Tipo</button>
+  </div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros">
+    <div class="filtro-texto">
+      <label class="form-label" for="f-tipo">Filtrar por Nombre</label>
+      <div class="input-group">
+        <input id="f-tipo" class="form-control" [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Nombre del tipo (Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="estTipo" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="estTipo" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="estTipo" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Nombre del Tipo</th>
+          <th class="centro">Con Documento (SW)</th>
+          <th class="centro">Estado</th>
+          <th class="centro">M</th>
+          <th class="centro">B</th>
+          <th class="centro">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of tipos(); track t.codtipo) {
+          <tr [class.fila-baja]="t.estado === 0">
+            <td>{{ t.nombre }}</td>
+            <td class="centro">
+              @if (t.sw === 1) {
+                <span class="badge bg-info text-dark">Sí</span>
+              } @else {
+                <span class="badge bg-secondary">No</span>
+              }
+            </td>
+            <td class="centro">
+              <span class="pill" [class.pill-ok]="t.estado === 1" [class.pill-baja]="t.estado === 0">
+                {{ t.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+            <td class="centro"><button class="icono" (click)="editar(t)"><i class="bi bi-pencil-square"></i></button></td>
+            <td class="centro">@if (t.estado === 1) { <button class="icono peligro" (click)="pedirBaja(t)"><i class="bi bi-trash3-fill"></i></button> }</td>
+            <td class="centro">@if (t.estado === 0) { <button class="icono" (click)="pedirHabilitar(t)"><i class="bi bi-arrow-clockwise"></i></button> }</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="vacio">No hay tipos de material registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+</div>
+
+@if (modal() === 'form') {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo" (click)="$event.stopPropagation()">
+      <div class="dialogo-cab">{{ esNuevo ? 'Adicionar Tipos' : 'Modificar Datos del Tipo' }}</div>
+      <div class="dialogo-cuerpo">
+        <label class="form-label" for="txt-tipo">Nombre del Tipo:</label>
+        <input id="txt-tipo" class="form-control mb-3" maxlength="40" [(ngModel)]="form.nombre" />
+        
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="chk-sw" [checked]="form.sw === 1" (change)="onSwChange($event)" />
+          <label class="form-check-label" for="chk-sw">
+            Con Documento (Requiere subir un documento digital, campo SW)
+          </label>
+        </div>
+
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button class="btn btn-primary" [disabled]="guardando()" (click)="guardarClick()">{{ esNuevo ? 'Guardar' : 'Modificar' }}</button>
+        <button class="btn btn-outline-secondary" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

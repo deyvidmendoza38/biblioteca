@@ -1,0 +1,88 @@
+<div class="pagina">
+  <h5 class="titulo">{{ cfg.titulo }}</h5>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="paneles">
+    <!-- Lista izquierda: se elige UN elemento (radio) -->
+    <section class="panel">
+      <h6 class="panel-titulo">{{ cfg.izqTitulo }}</h6>
+      <label class="form-label" for="f-izq">Filtro</label>
+      <input id="f-izq" class="form-control" [(ngModel)]="filtroIzq" (keyup.enter)="cargarIzq(0)" placeholder="Nombre (Enter)" />
+
+      <div class="tabla-wrap mt-3">
+        <table class="table align-middle mb-0">
+          <thead><tr><th class="col-sel">#</th><th>{{ cfg.izqCol }}</th></tr></thead>
+          <tbody>
+            @for (i of izq(); track i.id) {
+              <tr [class.fila-sel]="sel()?.id === i.id" (click)="seleccionar(i)">
+                <td class="col-sel"><input type="radio" name="izq" [checked]="sel()?.id === i.id" (change)="seleccionar(i)" /></td>
+                <td>{{ i.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="vacio">Sin resultados.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPagIzq() > 1) {
+        <nav class="paginador">
+          <button (click)="irPaginaIzq(paginaIzq() - 1)" [disabled]="paginaIzq() === 0">&laquo;</button>
+          @for (n of rango(paginaIzq(), totalPagIzq()); track n) {
+            <button [class.activa]="n === paginaIzq()" (click)="irPaginaIzq(n)">{{ n + 1 }}</button>
+          }
+          <button (click)="irPaginaIzq(paginaIzq() + 1)" [disabled]="paginaIzq() >= totalPagIzq() - 1">&raquo;</button>
+        </nav>
+      }
+    </section>
+
+    <!-- Lista derecha: se marcan VARIOS elementos (check) -->
+    <section class="panel">
+      <h6 class="panel-titulo">{{ cfg.derTitulo }}</h6>
+      <div class="filtro-der">
+        <div class="filtro-der-texto">
+          <label class="form-label" for="f-der">Filtro</label>
+          <input id="f-der" class="form-control" [(ngModel)]="filtroDerTxt" (keyup.enter)="aplicarFiltroDer()" placeholder="Nombre (Enter)" />
+        </div>
+        <fieldset class="estados">
+          <label><input type="radio" name="modo" [checked]="modo() === 'S'" (change)="cambiarModo('S')" /> SI asignados</label>
+          <label><input type="radio" name="modo" [checked]="modo() === 'T'" (change)="cambiarModo('T')" /> Todos</label>
+          <label><input type="radio" name="modo" [checked]="modo() === 'N'" (change)="cambiarModo('N')" /> NO asignados</label>
+        </fieldset>
+      </div>
+
+      <div class="tabla-wrap mt-3">
+        <table class="table align-middle mb-0">
+          <thead><tr><th class="col-sel">#</th><th>{{ cfg.derCol }}</th></tr></thead>
+          <tbody>
+            @if (!sel()) {
+              <tr><td colspan="2" class="vacio">Seleccione un elemento de la lista izquierda.</td></tr>
+            } @else {
+              @for (d of derPagina(); track d.id) {
+                <tr>
+                  <td class="col-sel"><input type="checkbox" [checked]="d.asignado" (change)="alternar(d, $any($event.target).checked)" /></td>
+                  <td>{{ d.nombre }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="vacio">Sin resultados.</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPagDer() > 1) {
+        <nav class="paginador">
+          <button (click)="irPaginaDer(paginaDerActual() - 1)" [disabled]="paginaDerActual() === 0">&laquo;</button>
+          @for (n of rango(paginaDerActual(), totalPagDer()); track n) {
+            <button [class.activa]="n === paginaDerActual()" (click)="irPaginaDer(n)">{{ n + 1 }}</button>
+          }
+          <button (click)="irPaginaDer(paginaDerActual() + 1)" [disabled]="paginaDerActual() >= totalPagDer() - 1">&raquo;</button>
+        </nav>
+      }
+    </section>
+  </div>
+</div>

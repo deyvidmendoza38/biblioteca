@@ -1,0 +1,161 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-riel-container">
+      <div class="topbar-logo">
+        <svg class="logo-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </div>
+      <nav class="sidebar-riel" aria-label="Menú principal">
+        <section class="caja-menu">
+          <a routerLink="/busqueda" class="caja-menu-cab" style="text-decoration: none;">
+            <i class="bi bi-house-door-fill"></i><span>HOME</span>
+          </a>
+        </section>
+        @for (menu of menus(); track menu.id) {
+        <section class="caja-menu">
+          <header class="caja-menu-cab">
+            <i class="bi bi-{{ menu.logo || 'folder' }}"></i><span>{{ menu.nombre }}</span>
+          </header>
+          @for (op of menu.opciones; track op.id) {
+          <a [routerLink]="enlace(op.enlace)" routerLinkActive="activo" class="submenu-item">{{ op.nombre }}</a>
+          }
+        </section>
+        }
+      </nav>
+    </div>
+  </aside>
+
+  <div class="contenedor-principal">
+    <header class="topbar">
+      <!-- Fecha literal y cantidad de préstamos -->
+      <span class="topbar-fecha">
+       {{ fechaBackend() || today()  }}
+      </span>
+
+      <div class="topbar-derecha">
+        <!-- Lista de roles activos del usuario conectado -->
+        <select class="topbar-roles" [value]="selectedRolId()" (change)="onRolChange($event)"
+          [disabled]="!authService.isLoggedIn() || roles().length === 0" aria-label="Roles">
+          @if (roles().length === 0) {
+          <option value="">Roles</option>
+          }
+          @for (r of roles(); track r.codr) {
+          <option [value]="r.codr">{{ r.nombre }}</option>
+          }
+        </select>
+
+        <!-- B-3: ícono del usuario y su ventana de opciones -->
+        <div class="usuario-wrap">
+          <button class="usuario-avatar" (click)="toggleUsuario()" aria-label="Cuenta">
+            @if (fotoUsuarioUrl()) {
+            <img [src]="fotoUsuarioUrl()" alt="Avatar" class="avatar-img" />
+            } @else {
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6" />
+              <path d="M5 19.2c1.4-3 4-4.6 7-4.6s5.7 1.7 7.2 4.9" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+            </svg>
+            }
+          </button>
+
+          @if (panelUsuarioAbierto()) {
+          <div class="usuario-panel">
+            <div class="usuario-panel-fila">
+              <div class="usuario-panel-foto">
+                @if (fotoUsuarioUrl()) {
+                <img [src]="fotoUsuarioUrl()" alt="Foto usuario"
+                  style="width: 100%; height: 100%; object-fit: cover;" />
+                } @else {
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M4.8 19.5c1.5-3.2 4.3-4.9 7.2-4.9s5.7 1.7 7.2 4.9" stroke="currentColor" stroke-width="1.4"
+                    stroke-linecap="round" />
+                </svg>
+                }
+                @if (authService.isLoggedIn()) {
+                <span class="usuario-panel-cambiar" (click)="abrirModalFoto()">Cambiar foto</span>
+                }
+              </div>
+              <span class="usuario-panel-nombre">{{ usuarioConectado }}</span>
+            </div>
+
+            <hr class="usuario-panel-linea" />
+
+            @if (!authService.isLoggedIn()) {
+            <button class="usuario-panel-boton conectar" (click)="abrirModalLogin()">Conectarse</button>
+            } @else {
+            <button class="usuario-panel-boton desconectar" (click)="desconectar()">Desconectar</button>
+            }
+          </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- [2] área de contenidos -->
+    <main class="area-contenidos">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- B-3.1 Autenticación -->
+  @if (modalLoginAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModalLogin()">
+    <div class="modal-login" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="modal-login-header">
+        <span>Conexión al sistema</span>
+        <button type="button" class="modal-cerrar" (click)="cerrarModalLogin()" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form (ngSubmit)="onSubmitLogin()">
+        <label for="modal-login">Usuario:</label>
+        <input id="modal-login" name="modal-login" type="text" [(ngModel)]="loginInput" autocomplete="username" />
+
+        <label for="modal-passwd">Password:</label>
+        <input id="modal-passwd" name="modal-passwd" type="password" [(ngModel)]="passwdInput"
+          autocomplete="current-password" />
+
+        @if (loginError) {
+        <p class="modal-error">{{ loginError }}</p>
+        }
+
+        <div class="modal-botones">
+          <button type="submit" [disabled]="loginCargando">{{ loginCargando ? 'Ingresando...' : 'Aceptar' }}</button>
+          <button type="button" (click)="cerrarModalLogin()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+  <!-- B-3.2 Modificar foto -->
+  @if (modalFotoAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModalFoto()">
+    <div class="modal-foto-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="modal-foto-header"><span>Modificar Foto..</span></div>
+
+      <div class="modal-foto-content">
+        <div class="campo-foto-fila">
+          <label>Nueva Foto:</label>
+          <input type="text" class="input-nombre-archivo" [value]="nombreArchivoFoto" readonly />
+          <label class="btn-browse">
+            Browse
+            <input type="file" (change)="onFotoSeleccionada($event)" accept="image/*" style="display: none;" />
+          </label>
+        </div>
+
+        <div class="modal-foto-acciones">
+          <button type="button" class="btn-modal-azul" (click)="guardarFoto()" [disabled]="fotoCargando">
+            {{ fotoCargando ? 'Guardando...' : 'Modificar' }}
+          </button>
+          <button type="button" class="btn-modal-azul" (click)="cerrarModalFoto()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

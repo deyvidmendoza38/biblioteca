@@ -1,0 +1,93 @@
+<div class="pagina">
+  <div class="cabecera">
+    <h5 class="titulo">GESTION ROLES</h5>
+    <button type="button" class="btn btn-primary btn-sm" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo Rol</button>
+  </div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros">
+    <div class="filtro-texto">
+      <label class="form-label" for="f-roles">Buscar Rol</label>
+      <div class="input-group">
+        <input id="f-roles" class="form-control" [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Nombre del rol (Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="est-roles" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="est-roles" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="est-roles" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Nombre del Rol</th>
+          <th class="centro">Estado</th>
+          <th class="centro">M</th>
+          <th class="centro">B</th>
+          <th class="centro">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (x of items(); track x.codr) {
+          <tr [class.fila-baja]="x.estado === 0">
+            <td>{{ x.nombre }}</td>
+            <td class="centro">
+              <span class="pill" [class.pill-ok]="x.estado === 1" [class.pill-baja]="x.estado === 0">
+                {{ x.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+            <td class="centro"><button class="icono" (click)="editar(x)"><i class="bi bi-pencil-square"></i></button></td>
+            <td class="centro">@if (x.estado === 1) { <button class="icono peligro" (click)="pedirBaja(x)"><i class="bi bi-trash3-fill"></i></button> }</td>
+            <td class="centro">@if (x.estado === 0) { <button class="icono" (click)="pedirHabilitar(x)"><i class="bi bi-arrow-clockwise"></i></button> }</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vacio">No hay roles registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+</div>
+
+@if (modal() === 'form') {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo" (click)="$event.stopPropagation()">
+      <div class="dialogo-cab">{{ esNuevo ? 'Adicionar Nuevo Rol' : 'Modificar Dato del Rol' }}</div>
+      <div class="dialogo-cuerpo">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="nom-roles">Nombre del Rol *</label>
+            <input id="nom-roles" class="form-control" maxlength="40" [(ngModel)]="form.nombre" (keyup.enter)="guardarClick()" />
+          </div>
+        </div>
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button class="btn btn-primary" [disabled]="guardando()" (click)="guardarClick()">{{ esNuevo ? 'Guardar' : 'Modificar' }}</button>
+        <button class="btn btn-outline-secondary" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

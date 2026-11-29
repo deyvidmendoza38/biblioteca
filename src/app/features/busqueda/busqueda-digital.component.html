@@ -1,0 +1,113 @@
+<div class="pagina">
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  @if (!seleccionado()) {
+    <!--  B-20: BÚSQUEDA-->
+    <div class="cabecera"><h5 class="titulo">BUSQUEDA DE EJEMPLARES DIGITALES</h5></div>
+
+    <div class="subtitulo">Buscar ejemplares por</div>
+    <div class="filtros-multi">
+      <div class="campo grande">
+        <label class="form-label" for="bd-tit">Título</label>
+        <input id="bd-tit" class="form-control" [(ngModel)]="titulo" (keyup.enter)="buscar(0)" placeholder="Título del texto (Enter)" />
+      </div>
+      <div class="campo grande">
+        <label class="form-label" for="bd-aut">Autor</label>
+        <input id="bd-aut" class="form-control" [(ngModel)]="autor" (keyup.enter)="buscar(0)" placeholder="Nombre y apellidos del autor (Enter)" />
+      </div>
+      <div class="campo">
+        <label class="form-label" for="bd-are">Áreas</label>
+        <select id="bd-are" class="form-select" [(ngModel)]="fArea" (ngModelChange)="buscar(0)">
+          <option [ngValue]="null">Seleccionar una Área ..</option>
+          @for (a of areas(); track a.id) { <option [ngValue]="a.id">{{ a.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label class="form-label" for="bd-edi">Editoriales</label>
+        <select id="bd-edi" class="form-select" [(ngModel)]="fEditorial" (ngModelChange)="buscar(0)">
+          <option [ngValue]="null">Seleccionar una Editorial ..</option>
+          @for (e of editoriales(); track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label class="form-label" for="bd-tip">Tipos</label>
+        <select id="bd-tip" class="form-select" [(ngModel)]="fTipo" (ngModelChange)="buscar(0)">
+          <option [ngValue]="null">Seleccionar un Tipo ..</option>
+          @for (t of tipos(); track t.id) { <option [ngValue]="t.id">{{ t.nombre }}</option> }
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="buscar(0)">Buscar</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">Limpiar</button>
+    </div>
+
+    <div class="subtitulo">Resultados de búsqueda</div>
+    <p class="cantidad">
+      @if (buscando()) { Buscando... } @else { {{ total() }} ejemplar(es) encontrado(s) }
+    </p>
+
+    <div class="tabla-wrap">
+      <table class="table align-middle mb-0">
+        <thead><tr><th class="centro">#</th><th>EJEMPLARES ENCONTRADOS</th></tr></thead>
+        <tbody>
+          @for (r of resultados(); track r.codt; let i = $index) {
+            <tr>
+              <td class="num">{{ pagina() * TAM + i + 1 }}</td>
+              <td>
+                <button type="button" class="btn btn-link p-0 text-start fw-semibold resultado-link" title="Ver el ejemplar" (click)="ver(r)">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>{{ r.titulo }}
+                </button>
+                <div class="resultado-detalle">{{ detalle(r) }}</div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">No se encontraron ejemplares digitales con esos datos.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas() > 1) {
+      <div class="pie">
+        <nav class="paginador">
+          <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+          @for (n of paginas(); track n) { <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+          <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+        </nav>
+      </div>
+    }
+  } @else {
+    <!--  B-20.1: VISOR  -->
+    @if (seleccionado(); as s) {
+      <div class="cabecera">
+        <h5 class="titulo">VISTA DEL EJEMPLAR</h5>
+        <div class="botones">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="volver()"><i class="bi bi-arrow-left"></i> Volver</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="!visor()" (click)="abrirEnPestana()"><i class="bi bi-box-arrow-up-right"></i> Abrir en otra pestaña</button>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="!visor()" (click)="descargar()"><i class="bi bi-download"></i> Descargar</button>
+        </div>
+      </div>
+
+      <div class="ficha">
+        <div class="ficha-titulo">{{ s.titulo }}</div>
+        <div class="resultado-detalle">{{ detalle(s) }}</div>
+      </div>
+
+      <div class="visor-marco">
+        @if (cargandoVisor()) {
+          <div class="vacio">Cargando documento...</div>
+        } @else if (visor(); as v) {
+          @if (previsualizable()) {
+            <iframe [src]="v" title="Vista del ejemplar"></iframe>
+          } @else {
+            <div class="vacio">
+              Este formato no se puede mostrar aquí. Use el botón <strong>Descargar</strong> para abrirlo.
+            </div>
+          }
+        }
+      </div>
+    }
+  }
+</div>

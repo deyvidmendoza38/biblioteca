@@ -1,0 +1,89 @@
+<div class="pagina">
+  <div class="cabecera"><h5 class="titulo">GESTION DEVOLUCIONES</h5></div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros-multi">
+    <div class="campo">
+      <label class="form-label" for="d-fi">Fecha Inicio</label>
+      <input id="d-fi" type="date" class="form-control" [(ngModel)]="fini" (ngModelChange)="cargar()" />
+    </div>
+    <div class="campo">
+      <label class="form-label" for="d-ff">Fecha Fin</label>
+      <input id="d-ff" type="date" class="form-control" [(ngModel)]="ffin" (ngModelChange)="cargar()" />
+    </div>
+    <div class="campo grande">
+      <label class="form-label" for="d-es">Estudiante</label>
+      <input id="d-es" class="form-control" [(ngModel)]="estudiante" (keyup.enter)="cargar()" placeholder="Nombre y apellido (Enter)" />
+    </div>
+    <div class="campo">
+      <label class="form-label" for="d-np">Nro. Préstamo</label>
+      <input id="d-np" type="number" min="1" class="form-control" [(ngModel)]="nroPrestamo" (keyup.enter)="cargar()" />
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Ver</legend>
+      <label><input type="radio" name="modoDev" [checked]="modo() === 'D'" (change)="cambiarModo('D')" /> Devueltos</label>
+      <label><input type="radio" name="modoDev" [checked]="modo() === 'P'" (change)="cambiarModo('P')" /> Prestados</label>
+    </fieldset>
+    <button type="button" class="btn btn-primary" (click)="cargar()">Buscar</button>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead><tr><th class="centro">#</th><th>CodPres.</th><th>Fecha</th><th>Estudiante</th><th>F. Inicio</th><th>F. Fin</th><th>Tipo Pres.</th></tr></thead>
+      <tbody>
+        @for (p of visibles(); track p.codp) {
+          <tr [class.fila-sel]="seleccionado()?.codp === p.codp">
+            <td class="centro"><input type="radio" name="selDev" [checked]="seleccionado()?.codp === p.codp" (change)="seleccionar(p)" /></td>
+            <td>{{ p.codp }}</td><td>{{ p.fecha }}</td><td>{{ p.estudiante }}</td><td>{{ p.fini }}</td><td>{{ p.ffin }}</td><td>{{ p.tipoPresTexto }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="vacio">{{ modo() === 'P' ? 'No hay préstamos con ejemplares pendientes.' : 'No hay préstamos devueltos.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pie">
+    <span class="text-muted">{{ filtrados().length }} préstamo(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+
+  <div class="subtitulo">DETALLE DE PRESTAMO</div>
+  <div class="detalle-wrap tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Cod.Inv.</th><th>Título Ejemplar</th><th class="centro">Devuelto</th></tr></thead>
+      <tbody>
+        @for (d of seleccionado()?.detalles ?? []; track d.codinv) {
+          <tr>
+            <td>{{ d.codinv }}</td>
+            <td>{{ d.titulo }}</td>
+            <td class="centro">
+              @if (d.estado === 0) {
+                <input type="checkbox" checked disabled title="Ya devuelto" />
+              } @else {
+                <input type="checkbox" [checked]="marcados().has(d.codinv)" (change)="toggle(d.codinv)" title="Marcar como devuelto" />
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="vacio">Seleccione un préstamo para ver su detalle.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="centrado">
+    <button type="button" class="btn btn-primary" [disabled]="guardando() || marcados().size === 0" (click)="guardarClick()">Guardar Devolución</button>
+  </div>
+</div>
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

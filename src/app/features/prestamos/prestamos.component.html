@@ -1,0 +1,161 @@
+<div class="pagina">
+  <div class="cabecera">
+    <h5 class="titulo">GESTION PRESTAMOS</h5>
+    <button type="button" class="btn btn-primary btn-sm" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo Préstamo</button>
+  </div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros-multi">
+    <div class="campo">
+      <label class="form-label" for="p-fi">Fecha Inicio</label>
+      <input id="p-fi" type="date" class="form-control" [(ngModel)]="fini" (ngModelChange)="buscar()" />
+    </div>
+    <div class="campo">
+      <label class="form-label" for="p-ff">Fecha Fin</label>
+      <input id="p-ff" type="date" class="form-control" [(ngModel)]="ffin" (ngModelChange)="buscar()" />
+    </div>
+    <div class="campo grande">
+      <label class="form-label" for="p-es">Estudiante</label>
+      <div class="input-group">
+        <input id="p-es" class="form-control" [(ngModel)]="estudianteFiltro" (keyup.enter)="buscar()" placeholder="Nombre y apellido (Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="estPre" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="estPre" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="estPre" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th class="centro">#</th><th>CodPres.</th><th>Fecha</th><th>Estudiante</th><th>F. Inicio</th><th>F. Fin</th><th>Tipo Pres.</th><th class="centro">Estado</th><th class="centro">B</th><th class="centro">V</th></tr>
+      </thead>
+      <tbody>
+        @for (p of prestamos(); track p.codp) {
+          <tr [class.fila-baja]="p.estado === 0" [class.fila-sel]="seleccionado()?.codp === p.codp">
+            <td class="centro"><input type="radio" name="selPre" [checked]="seleccionado()?.codp === p.codp" (change)="seleccionar(p)" /></td>
+            <td>{{ p.codp }}</td>
+            <td>{{ p.fecha }}</td>
+            <td>{{ p.estudiante }}</td>
+            <td>{{ p.fini }}</td>
+            <td>{{ p.ffin }}</td>
+            <td>{{ p.tipoPresTexto }}</td>
+            <td class="centro"><span class="pill" [class.pill-ok]="p.estado === 1" [class.pill-baja]="p.estado === 0">{{ p.estado === 1 ? 'Activo' : 'Baja' }}</span></td>
+            <td class="centro">@if (p.estado === 1) { <button type="button" class="icono peligro" title="Anular préstamo" (click)="pedirAnular(p)"><i class="bi bi-trash3-fill"></i></button> }</td>
+            <td class="centro"><button type="button" class="icono" title="Ver comprobante" (click)="imprimir(p)"><i class="bi bi-printer"></i></button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="10" class="vacio">No hay préstamos registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+
+  <div class="subtitulo">DETALLE DE PRESTAMO</div>
+  <div class="detalle-wrap tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Cod.Inv.</th><th>Título Ejemplar</th><th class="centro">Estado</th></tr></thead>
+      <tbody>
+        @for (d of seleccionado()?.detalles ?? []; track d.codinv) {
+          <tr>
+            <td>{{ d.codinv }}</td>
+            <td>{{ d.titulo }}</td>
+            <td class="centro">
+              <span class="pill" [class.pill-warn]="d.estado === 1" [class.pill-ok]="d.estado !== 1">
+                <i class="bi" [class.bi-box-arrow-up-right]="d.estado === 1" [class.bi-check2-circle]="d.estado !== 1"></i>
+                {{ d.estado === 1 ? 'Prestado' : 'Devuelto' }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="vacio">Seleccione un préstamo para ver su detalle.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modal() === 'form') {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo ancho" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cab">Nuevo Préstamo</div>
+      <div class="dialogo-cuerpo">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="np-f">Fecha</label>
+            <input id="np-f" type="date" class="form-control" [(ngModel)]="form.fecha" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="np-fi">Fecha Inicio</label>
+            <input id="np-fi" type="date" class="form-control" [(ngModel)]="form.fini" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="np-ff">Fecha Fin</label>
+            <input id="np-ff" type="date" class="form-control" [min]="form.fini" [(ngModel)]="form.ffin" />
+          </div>
+          <div class="col-md-5">
+            <span class="form-label d-block">Tipo Préstamo</span>
+            <label class="me-3"><input type="radio" name="tipoPres" [value]="2" [(ngModel)]="form.tipopres" /> En Sala</label>
+            <label><input type="radio" name="tipoPres" [value]="1" [(ngModel)]="form.tipopres" /> Domicilio</label>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="np-es">Estudiante</label>
+            <select id="np-es" class="form-select" [(ngModel)]="form.ci">
+              <option [ngValue]="null">Seleccionar Estudiante</option>
+              @for (e of estudiantes(); track e.id) { <option [ngValue]="e.ci">{{ e.nombre }} (CI {{ e.ci }})</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <span class="form-label d-block">DETALLE EJEMPLARES</span>
+            <div class="tabla-wrap">
+              <table class="table align-middle mb-0">
+                <thead><tr><th style="width:56px" class="centro">#</th><th>Ejemplar libre (Cod.Inv. — Título)</th><th style="width:56px" class="centro">B</th></tr></thead>
+                <tbody>
+                  @for (fila of form.filas; track $index) {
+                    <tr>
+                      <td class="centro">{{ $index + 1 }}</td>
+                      <td>
+                        <select class="form-select form-select-sm" [(ngModel)]="form.filas[$index]">
+                          <option [ngValue]="null">Seleccionar ejemplar ..</option>
+                          @for (o of opcionesFila($index); track o.codinv) { <option [ngValue]="o.codinv">{{ o.codinv }} — {{ o.titulo }}</option> }
+                        </select>
+                      </td>
+                      <td class="centro"><button type="button" class="icono peligro" title="Quitar fila" [disabled]="form.filas.length === 1" (click)="quitarFila($index)"><i class="bi bi-x-circle-fill"></i></button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="agregarFila()"><i class="bi bi-plus-circle"></i> Agregar ejemplar</button>
+          </div>
+        </div>
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="guardarClick()">Guardar</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

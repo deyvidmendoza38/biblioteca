@@ -1,0 +1,180 @@
+<div class="pagina">
+  <div class="cabecera">
+    <h5 class="titulo">GESTION DE TEXTOS</h5>
+    <button type="button" class="btn btn-primary btn-sm" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo Texto</button>
+  </div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros-multi">
+    <div class="campo grande">
+      <label class="form-label" for="f-tex">Filtro</label>
+      <div class="input-group">
+        <input id="f-tex" class="form-control" [(ngModel)]="filtro" (keyup.enter)="buscar()" placeholder="Título o autor (Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label class="form-label" for="f-edi">Editorial</label>
+      <select id="f-edi" class="form-select" [(ngModel)]="fEditorial" (ngModelChange)="buscar()">
+        <option [ngValue]="null">Editoriales..</option>
+        @for (e of editoriales(); track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="form-label" for="f-are">Áreas</label>
+      <select id="f-are" class="form-select" [(ngModel)]="fArea" (ngModelChange)="buscar()">
+        <option [ngValue]="null">Áreas ..</option>
+        @for (a of areas(); track a.id) { <option [ngValue]="a.id">{{ a.nombre }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="form-label" for="f-tip">Tipos</label>
+      <select id="f-tip" class="form-select" [(ngModel)]="fTipo" (ngModelChange)="buscar()">
+        <option [ngValue]="null">Tipos ..</option>
+        @for (t of tipos(); track t.id) { <option [ngValue]="t.id">{{ t.nombre }}</option> }
+      </select>
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="estTex" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="estTex" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="estTex" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Título</th><th>Área</th><th>Editorial</th><th>Tipos</th>
+          <th class="centro">Estado</th><th class="centro">M</th><th class="centro">B</th><th class="centro">H</th>
+          <th class="centro">Ejemp.</th><th class="centro">Doc</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of textos(); track t.codt) {
+          <tr [class.fila-baja]="t.estado === 0">
+            <td>
+              {{ t.titulo }}
+              <div class="small text-muted">{{ autoresTexto(t) }}</div>
+            </td>
+            <td>{{ t.areaNombre || t.codar }}</td>
+            <td>{{ t.editorialNombre || t.code }}</td>
+            <td>{{ t.tipoNombre || t.codtipo }}</td>
+            <td class="centro">
+              <span class="pill" [class.pill-ok]="t.estado === 1" [class.pill-baja]="t.estado === 0">{{ t.estado === 1 ? 'Activo' : 'Baja' }}</span>
+            </td>
+            <td class="centro"><button type="button" class="icono" title="Modificar" (click)="editar(t)"><i class="bi bi-pencil-square"></i></button></td>
+            <td class="centro">@if (t.estado === 1) { <button type="button" class="icono peligro" title="Dar de baja" (click)="pedirBaja(t)"><i class="bi bi-trash3-fill"></i></button> }</td>
+            <td class="centro">@if (t.estado === 0) { <button type="button" class="icono" title="Habilitar" (click)="pedirHabilitar(t)"><i class="bi bi-arrow-clockwise"></i></button> }</td>
+            <td class="centro"><button type="button" class="icono" title="Ver ejemplares" (click)="verEjemplares(t)"><i class="bi bi-journals"></i></button></td>
+            <td class="centro">
+              @if (documentoUrl(t); as url) {
+                <a [href]="url" target="_blank" rel="noopener" class="icono" title="Ver documento"><i class="bi bi-file-earmark-pdf-fill text-danger"></i></a>
+              } @else { <span class="text-muted">-</span> }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="10" class="vacio">@if (cargando()) { Cargando textos... } @else { No hay textos registrados. }</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+</div>
+
+@if (modal() === 'form') {
+  <div class="overlay" (click)="cerrar()">
+    <div class="dialogo ancho" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cab">{{ esNuevo ? 'Adicionar Nuevo Texto' : 'Modificar Datos del Texto' }}</div>
+      <div class="dialogo-cuerpo">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="tex-tit">Título *</label>
+            <input id="tex-tit" class="form-control" maxlength="150" [(ngModel)]="form.titulo" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="tex-isbn">ISBN</label>
+            <input id="tex-isbn" class="form-control" maxlength="20" [(ngModel)]="form.isbn" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="tex-edic">Edición</label>
+            <input id="tex-edic" type="number" min="1" class="form-control" [(ngModel)]="form.edicion" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="tex-fec">Fecha Pub.</label>
+            <input id="tex-fec" type="date" class="form-control" [(ngModel)]="form.fechapub" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="tex-area">Área *</label>
+            <select id="tex-area" class="form-select" [(ngModel)]="form.codar">
+              <option [ngValue]="null">Áreas ..</option>
+              @for (a of areas(); track a.id) { <option [ngValue]="a.id">{{ a.nombre }}</option> }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="tex-edit">Editorial *</label>
+            <select id="tex-edit" class="form-select" [(ngModel)]="form.code">
+              <option [ngValue]="null">Editoriales ..</option>
+              @for (e of editoriales(); track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <span class="form-label d-block">Tipo *</span>
+            @for (t of tipos(); track t.id) {
+              <label class="me-3"><input type="radio" name="tipoTex" [value]="t.id" [(ngModel)]="form.codtipo" /> {{ t.nombre }}</label>
+            }
+          </div>
+          @if (esDigital()) {
+            <div class="col-12">
+              <label class="form-label">Documento Digital</label>
+              <div class="d-flex gap-2 align-items-center">
+                <input class="form-control" readonly [value]="archivoFile ? archivoFile.name : (seleccionado?.docum ?? '')" placeholder="Sin archivo" />
+                <label class="btn btn-outline-secondary mb-0">Browse<input type="file" hidden (change)="onArchivoSeleccionado($event)" /></label>
+              </div>
+            </div>
+          }
+          <div class="col-12">
+            <label class="form-label" for="tex-res">Resumen</label>
+            <textarea id="tex-res" class="form-control" rows="3" maxlength="1000" [(ngModel)]="form.resumen"></textarea>
+          </div>
+          <div class="col-12">
+            <span class="form-label d-block">Autores *</span>
+            <div class="d-flex gap-2 mb-2">
+              <select class="form-select" [(ngModel)]="autorSel">
+                <option [ngValue]="null">Seleccionar autor ..</option>
+                @for (a of autoresCat(); track a.id) { <option [ngValue]="a.id">{{ a.nombre }}</option> }
+              </select>
+              <button type="button" class="btn btn-outline-primary" title="Agregar autor" (click)="agregarAutor()"><i class="bi bi-plus-lg"></i></button>
+            </div>
+            @for (a of form.autores; track a.id) {
+              <span class="chip">{{ a.nombre }}<button type="button" title="Quitar" (click)="quitarAutor(a.id)"><i class="bi bi-x-circle-fill"></i></button></span>
+            } @empty { <span class="text-muted small">Sin autores agregados.</span> }
+          </div>
+        </div>
+        @if (errorForm()) { <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorForm() }}</div> }
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="guardarClick()">{{ esNuevo ? 'Guardar' : 'Modificar' }}</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}

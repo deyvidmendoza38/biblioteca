@@ -1,0 +1,519 @@
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+.contenedor-principal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 24px;
+  background: #334155;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.topbar-fecha {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.topbar-derecha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-roles {
+  background: #ffffff;
+  color: #1e293b;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.topbar-roles:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.usuario-wrap {
+  position: relative;
+}
+
+.usuario-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #4dabf7;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.usuario-panel {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  padding: 16px;
+  width: 280px;
+  z-index: 50;
+}
+
+.usuario-panel-fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.usuario-panel-foto {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 6px;
+  background: #cfe6f7;
+  color: #4dabf7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.usuario-panel-foto svg {
+  width: 46px;
+  height: 46px;
+}
+
+.usuario-panel-cambiar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(30, 58, 138, 0.85);
+  color: #ffffff;
+  font-size: 11px;
+  text-align: center;
+  padding: 4px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.usuario-panel-cambiar:hover {
+  background: rgba(30, 58, 138, 1);
+}
+
+.usuario-panel-nombre {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.usuario-panel-linea {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 14px 0;
+}
+
+.usuario-panel-boton {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.usuario-panel-boton.conectar {
+  background: #1e63c9;
+  color: #ffffff;
+}
+
+.usuario-panel-boton.conectar:hover {
+  background: #1650a1;
+}
+
+.usuario-panel-boton.desconectar {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.usuario-panel-boton.desconectar:hover {
+  background: #e2e8f0;
+}
+
+.sidebar {
+  width: 120px;
+  background: #334155;
+  flex-shrink: 0;
+}
+
+.sidebar-riel-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 64px;
+  background: #1e293b;
+}
+
+.logo-img {
+  width: 28px;
+  height: 28px;
+  color: #ffffff;
+}
+
+.sidebar-riel {
+  flex: 1;
+  width: 100%;
+  background: #334155;
+  overflow-y: auto;
+}
+
+
+/* Estilos de Menú y Submenú */
+.menu-item-group {
+  width: 100%;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 12px 8px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 1px solid #475569;
+}
+
+.menu-btn:hover {
+  background: #475569;
+}
+
+.submenu {
+  background: #1e293b;
+  display: flex;
+  flex-direction: column;
+}
+
+.submenu-item {
+  padding: 8px 10px;
+  color: #cbd5e1;
+  font-size: 11px;
+  text-decoration: none;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.submenu-item:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+.area-contenidos {
+  flex: 1;
+  overflow-y: auto;
+  background: #eef1f4;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-login {
+  background: #f4f6f8;
+  border: 1px solid #b9c4d0;
+  border-radius: 8px;
+  width: 340px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.modal-login-header {
+  background: #eef1f4;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal-login form {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px;
+}
+
+.modal-login label {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.modal-login input {
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.modal-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.modal-botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.modal-botones button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #2f6fd6;
+  color: #ffffff;
+}
+
+.modal-botones button[type='button'] {
+  background: #d7dee6;
+  color: #1e293b;
+}
+
+.modal-botones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*  Estilos Modal Modificar Foto  */
+.modal-foto-dialog {
+  width: 380px;
+  background: #e3e8ee;
+  border: 1px solid #8998a8;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+.modal-foto-header {
+  background: #eef2f5;
+  border-bottom: 1px solid #b2c0ce;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+
+
+.modal-foto-content {
+  padding: 24px 18px;
+}
+
+.campo-foto-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.input-nombre-archivo {
+  flex: 1;
+  height: 24px;
+  border: 1px solid #a3b2c2;
+  background: #ffffff;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 2px;
+}
+
+.btn-browse {
+  background: linear-gradient(180deg, #fefefe 0%, #d8e0e8 100%);
+  border: 1px solid #6b7c93;
+  border-radius: 12px;
+  padding: 3px 14px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1e293b;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.btn-browse:hover {
+  background: linear-gradient(180deg, #f0f4f8 0%, #c4d0dc 100%);
+}
+
+.modal-foto-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.btn-modal-azul {
+  background: linear-gradient(180deg, #5b92e5 0%, #2b64be 100%);
+  border: 1px solid #1c4b9b;
+  color: #ffffff;
+  padding: 5px 22px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-modal-azul:hover {
+  background: linear-gradient(180deg, #4b82d5 0%, #1b54ae 100%);
+}
+
+/*  Ajustes B-1 / B-2 / B-3.1*/
+.sidebar {
+  width: 210px;
+}
+
+.sidebar-riel {
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.caja-menu {
+  background: #3b4a5f;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.caja-menu-cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid #475569;
+}
+
+.caja-menu-cab i {
+  font-size: 16px;
+  color: #4dabf7;
+}
+
+.caja-menu .submenu-item {
+  display: block;
+  text-align: left;
+  padding: 8px 14px 8px 16px;
+  font-size: 12.5px;
+  border-bottom: 0;
+  border-left: 3px solid transparent;
+}
+
+.caja-menu .submenu-item.activo {
+  background: #475569;
+  color: #ffffff;
+  border-left-color: #4dabf7;
+}
+
+.modal-login-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0ea5c9;
+  color: #ffffff;
+  border-bottom: 0;
+}
+
+.modal-cerrar {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* Menú lateral con scroll vertical */
+.sidebar {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-riel-container {
+  height: 100%;
+  min-height: 0;
+}
+
+.sidebar-riel {
+  min-height: 0;          /* permite que la lista se desplace en vez de recortarse */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.caja-menu {
+  flex-shrink: 0;         /* las cajas no se encogen, así aparece el scroll */
+}
+
+/* Barra de desplazamiento discreta, a tono con el menú */
+.sidebar-riel {
+  scrollbar-width: thin;
+  scrollbar-color: #64748b transparent;
+}
+
+.sidebar-riel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-riel::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 3px;
+}

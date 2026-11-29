@@ -1,0 +1,77 @@
+<div class="pagina">
+  <div class="cabecera"><h5 class="titulo">ANULAR DEVOLUCIONES</h5></div>
+
+  @if (mensaje(); as m) {
+    <div class="alert py-2" [class.alert-success]="m.tipo === 'ok'" [class.alert-danger]="m.tipo === 'err'">{{ m.texto }}</div>
+  }
+
+  <div class="filtros-multi">
+    <div class="campo">
+      <label class="form-label" for="a-fi">Fecha Inicio</label>
+      <input id="a-fi" type="date" class="form-control" [(ngModel)]="fini" (ngModelChange)="buscar()" />
+    </div>
+    <div class="campo">
+      <label class="form-label" for="a-ff">Fecha Fin</label>
+      <input id="a-ff" type="date" class="form-control" [(ngModel)]="ffin" (ngModelChange)="buscar()" />
+    </div>
+    <div class="campo grande">
+      <label class="form-label" for="a-es">Estudiante</label>
+      <div class="input-group">
+        <input id="a-es" class="form-control" [(ngModel)]="estudiante" (keyup.enter)="buscar()" placeholder="Nombre y apellido (Enter)" />
+        <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+      </div>
+    </div>
+    <fieldset class="estados">
+      <legend class="form-label">Estado</legend>
+      <label><input type="radio" name="estAnu" value="1" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Activos</label>
+      <label><input type="radio" name="estAnu" value="0" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Bajas</label>
+      <label><input type="radio" name="estAnu" value="T" [(ngModel)]="estado" (ngModelChange)="buscar()" /> Todos</label>
+    </fieldset>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead><tr><th class="centro">#</th><th>Cod.Dev.</th><th>Fecha</th><th>Estudiante</th><th>Cod.Pres.</th><th class="centro">Estado</th><th class="centro">B</th></tr></thead>
+      <tbody>
+        @for (d of devoluciones(); track d.codd) {
+          <tr [class.fila-baja]="d.estado === 0" [class.fila-sel]="seleccionada()?.codd === d.codd">
+            <td class="centro"><input type="radio" name="selAnu" [checked]="seleccionada()?.codd === d.codd" (change)="seleccionar(d)" /></td>
+            <td>{{ d.codd }}</td><td>{{ d.fecha }}</td><td>{{ d.estudiante }}</td><td>{{ d.codp }}</td>
+            <td class="centro"><span class="pill" [class.pill-ok]="d.estado === 1" [class.pill-baja]="d.estado === 0">{{ d.estado === 1 ? 'Activo' : 'Anulada' }}</span></td>
+            <td class="centro">@if (d.estado === 1) { <button type="button" class="icono peligro" title="Anular devolución" (click)="pedirAnular(d)"><i class="bi bi-trash3-fill"></i></button> }</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="vacio">No hay devoluciones registradas.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pie">
+    <span class="text-muted">{{ total() }} registro(s)</span>
+    @if (totalPaginas() > 1) {
+      <nav class="paginador">
+        <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">&laquo;</button>
+        @for (n of paginas(); track n) { <button type="button" [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button> }
+        <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">&raquo;</button>
+      </nav>
+    }
+  </div>
+
+  <div class="subtitulo">DETALLE DE DEVOLUCIONES</div>
+  <div class="detalle-wrap tabla-wrap">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Cod.Inv.</th><th>Título Ejemplar</th></tr></thead>
+      <tbody>
+        @for (x of seleccionada()?.detalles ?? []; track x.codinv) {
+          <tr><td>{{ x.codinv }}</td><td>{{ x.titulo }}</td></tr>
+        } @empty {
+          <tr><td colspan="2" class="vacio">Seleccione una devolución para ver su detalle.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (confirmacion(); as c) {
+  <app-confirm-dialog [mensaje]="c.mensaje" (aceptar)="confirmarAceptar()" (cancelar)="confirmacion.set(null)" />
+}
