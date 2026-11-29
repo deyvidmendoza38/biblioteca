@@ -29,6 +29,9 @@ export class MainLayoutComponent implements OnInit {
   modalLoginAbierto = signal<boolean>(false);
   modalFotoAbierto = signal<boolean>(false);
 
+  // Menú lateral desplegable (solo se usa en celular)
+  sidebarAbierto = signal<boolean>(false);
+
   loginInput = '';
   passwdInput = '';
   loginError = '';
@@ -120,6 +123,14 @@ export class MainLayoutComponent implements OnInit {
     this.menuAbiertoId.set(this.menuAbiertoId() === menuId ? null : menuId);
   }
 
+  toggleSidebar(): void {
+    this.sidebarAbierto.update(v => !v);
+  }
+
+  cerrarSidebar(): void {
+    this.sidebarAbierto.set(false);
+  }
+
   toggleUsuario(): void {
     this.panelUsuarioAbierto.update(v => !v);
   }
@@ -165,7 +176,7 @@ export class MainLayoutComponent implements OnInit {
     });
   }
 
-  // --- B-3.2 Modificar foto (ahora sí se guarda en el servidor)
+  // --- B-3.2 Modificar foto 
   abrirModalFoto(): void {
     console.log('Se abrió la ventana de cambiar foto');
     this.panelUsuarioAbierto.set(false);
@@ -222,6 +233,7 @@ export class MainLayoutComponent implements OnInit {
   desconectar(): void {
     this.authService.logout();
     this.panelUsuarioAbierto.set(false);
+    this.sidebarAbierto.set(false);
     this.roles.set([]);
     this.menus.set([]);
     this.selectedRolId.set(null);
