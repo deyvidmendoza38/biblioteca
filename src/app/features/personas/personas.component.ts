@@ -4,13 +4,14 @@ import { of, switchMap } from 'rxjs';
 import { PersonaService } from '../../core/services/persona.service';
 import { PersonaDto, PersonaRequest } from '../../core/models/persona.model';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { FotoDirective } from '../../shared/foto/foto.directive';
 
 type Modal = 'form' | 'acceso' | 'ver' | null;
 
 @Component({
   selector: 'app-personas',
   standalone: true,
-  imports: [FormsModule, ConfirmDialogComponent],
+  imports: [FormsModule, ConfirmDialogComponent, FotoDirective],
   templateUrl: './personas.component.html',
   styleUrl: './personas.component.css',
 })
@@ -25,7 +26,7 @@ export class PersonasComponent implements OnInit {
   cargando = signal(false);
   mensaje = signal<{ tipo: 'ok' | 'err'; texto: string } | null>(null);
 
-  // ---- filtros
+  // filtros
   filtro = '';
   estado: 'T' | '1' | '0' = '1';
   tipo = 'T';

@@ -1,3 +1,4 @@
+
 export interface AreaDto {
   codar: number;
   nombre: string;
@@ -8,4 +9,9 @@ export interface AreaDto {
 export interface AreaRequest {
   nombre: string;
   observacion: string | null;
+}
+
+export interface RespuestaMensaje<T> {
+  mensaje: string;
+  datos: T;
 }

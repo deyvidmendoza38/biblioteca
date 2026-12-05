@@ -1,5 +1,5 @@
 <div class="layout">
-  <aside class="sidebar">
+  <aside class="sidebar" [class.abierto]="sidebarAbierto()">
     <div class="sidebar-riel-container">
       <div class="topbar-logo">
         <svg class="logo-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -9,7 +9,7 @@
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       </div>
-      <nav class="sidebar-riel" aria-label="Menú principal">
+      <nav class="sidebar-riel" aria-label="Menú principal" (click)="cerrarSidebar()">
         <section class="caja-menu">
           <a routerLink="/busqueda" class="caja-menu-cab" style="text-decoration: none;">
             <i class="bi bi-house-door-fill"></i><span>HOME</span>
@@ -29,8 +29,16 @@
     </div>
   </aside>
 
+  <!-- Fondo oscuro: al tocarlo se cierra el menú (solo celular) -->
+  @if (sidebarAbierto()) {
+  <div class="sidebar-backdrop" (click)="cerrarSidebar()"></div>
+  }
+
   <div class="contenedor-principal">
     <header class="topbar">
+      <!-- Botón de menú (solo visible en celular) -->
+      <button type="button" class="topbar-hamburguesa" (click)="toggleSidebar()" aria-label="Menú">☰</button>
+
       <!-- Fecha literal y cantidad de préstamos -->
       <span class="topbar-fecha">
        {{ fechaBackend() || today()  }}
@@ -52,7 +60,7 @@
         <div class="usuario-wrap">
           <button class="usuario-avatar" (click)="toggleUsuario()" aria-label="Cuenta">
             @if (fotoUsuarioUrl()) {
-            <img [src]="fotoUsuarioUrl()" alt="Avatar" class="avatar-img" />
+            <img [appFoto]="fotoUsuarioUrl()" alt="Avatar" class="avatar-img" />
             } @else {
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6" />
@@ -67,7 +75,7 @@
             <div class="usuario-panel-fila">
               <div class="usuario-panel-foto">
                 @if (fotoUsuarioUrl()) {
-                <img [src]="fotoUsuarioUrl()" alt="Foto usuario"
+                <img [appFoto]="fotoUsuarioUrl()" alt="Foto usuario"
                   style="width: 100%; height: 100%; object-fit: cover;" />
                 } @else {
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

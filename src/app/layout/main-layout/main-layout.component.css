@@ -8,6 +8,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 0;
 }
 
 .topbar {
@@ -369,6 +370,7 @@
 
 .input-nombre-archivo {
   flex: 1;
+  min-width: 0;
   height: 24px;
   border: 1px solid #a3b2c2;
   background: #ffffff;
@@ -516,4 +518,87 @@
 .sidebar-riel::-webkit-scrollbar-thumb {
   background: #64748b;
   border-radius: 3px;
+}
+
+/* ===== Responsive: celular ===== */
+.topbar-hamburguesa {
+  display: none;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  padding: 4px 10px 4px 0;
+  cursor: pointer;
+}
+
+@media (min-width: 769px) {
+  .sidebar-backdrop {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar-hamburguesa {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+    width: 230px;
+    z-index: 90;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.abierto {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 80;
+  }
+
+  .topbar {
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .topbar-fecha {
+    font-size: 11px;
+    text-align: left;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .topbar-derecha {
+    gap: 8px;
+  }
+
+  .topbar-roles {
+    max-width: 110px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .usuario-panel {
+    width: min(280px, calc(100vw - 24px));
+  }
+
+  .modal-login,
+  .modal-foto-dialog {
+    width: calc(100vw - 32px);
+    max-width: 380px;
+  }
+
+  .area-contenidos {
+    overflow-x: auto;
+  }
 }

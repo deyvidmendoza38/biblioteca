@@ -47,7 +47,7 @@ export class AutoresComponent implements OnInit {
         this.total.set(r.totalElements);
         this.cargando.set(false);
       },
-      error: (e) => { this.cargando.set(false); this.avisar('err', e?.error ?? 'Error al cargar autores'); }
+      error: (e) => { this.cargando.set(false); this.avisar('err', this.textoError(e, 'Error al cargar autores')); }
     });
   }
 
@@ -88,12 +88,13 @@ export class AutoresComponent implements OnInit {
   guardarClick(): void {
     if (!this.form.nombre.trim()) { this.errorForm.set('Ingrese el nombre del autor.'); return; }
     if (!this.form.genero) { this.errorForm.set('Seleccione el género.'); return; }
-    
+
     this.pedirConfirmacion(this.esNuevo ? '¿Seguro de guardar el autor?' : '¿Seguro de modificar el autor?', () => this.guardar());
   }
 
   private guardar(): void {
     this.guardando.set(true);
+    const nuevo = this.esNuevo;
     const req: AutorRequest = {
       nombre: this.form.nombre.trim(),
       ap: this.form.ap.trim() || null,
@@ -101,23 +102,23 @@ export class AutoresComponent implements OnInit {
       genero: this.form.genero
     };
 
-    const op$ = this.esNuevo ? this.svc.crear(req) : this.svc.modificar(this.seleccionada!.coda, req);
+    const op$ = nuevo ? this.svc.crear(req) : this.svc.modificar(this.seleccionada!.coda, req);
     op$.subscribe({
-      next: () => {
+      next: (r) => {
         this.guardando.set(false);
         this.cerrar();
-        this.avisar('ok', this.esNuevo ? 'Autor registrado.' : 'Autor modificado.');
-        this.cargar(this.esNuevo ? 0 : this.pagina());
+        this.avisar('ok', r.mensaje);              // mensaje que viene del backend
+        this.cargar(nuevo ? 0 : this.pagina());
       },
-      error: (e) => { this.guardando.set(false); this.errorForm.set(e?.error ?? 'Error al guardar'); }
+      error: (e) => { this.guardando.set(false); this.errorForm.set(this.textoError(e, 'Error al guardar')); }
     });
   }
 
   pedirBaja(a: AutorDto): void {
     this.pedirConfirmacion('¿Seguro de dar de baja al Autor?', () => {
       this.svc.darDeBaja(a.coda).subscribe({
-        next: () => { this.avisar('ok', 'Autor dado de baja.'); this.cargar(this.pagina()); },
-        error: (err) => this.avisar('err', err?.error ?? 'Error')
+        next: (r) => { this.avisar('ok', r.mensaje); this.cargar(this.pagina()); },
+        error: (err) => this.avisar('err', this.textoError(err, 'Error'))
       });
     });
   }
@@ -125,8 +126,8 @@ export class AutoresComponent implements OnInit {
   pedirHabilitar(a: AutorDto): void {
     this.pedirConfirmacion('¿Seguro de Habilitar al Autor?', () => {
       this.svc.habilitar(a.coda).subscribe({
-        next: () => { this.avisar('ok', 'Autor habilitado.'); this.cargar(this.pagina()); },
-        error: (err) => this.avisar('err', err?.error ?? 'Error')
+        next: (r) => { this.avisar('ok', r.mensaje); this.cargar(this.pagina()); },
+        error: (err) => this.avisar('err', this.textoError(err, 'Error'))
       });
     });
   }
@@ -135,4 +136,10 @@ export class AutoresComponent implements OnInit {
   pedirConfirmacion(mensaje: string, accion: () => void): void { this.confirmacion.set({ mensaje, accion }); }
   confirmarAceptar(): void { const c = this.confirmacion(); this.confirmacion.set(null); c?.accion(); }
   private avisar(tipo: 'ok' | 'err', texto: string): void { this.mensaje.set({ tipo, texto }); setTimeout(() => this.mensaje.set(null), 4000); }
+
+  private textoError(e: any, porDefecto: string): string {
+    const cuerpo = e?.error;
+    if (typeof cuerpo === 'string' && cuerpo.trim()) return cuerpo;
+    return cuerpo?.message ?? cuerpo?.mensaje ?? porDefecto;
+  }
 }

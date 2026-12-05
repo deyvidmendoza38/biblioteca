@@ -47,7 +47,7 @@ export class AreasComponent implements OnInit {
         this.total.set(r.totalElements);
         this.cargando.set(false);
       },
-      error: (e) => { this.cargando.set(false); this.avisar('err', e?.error ?? 'Error al cargar áreas'); }
+      error: (e) => { this.cargando.set(false); this.avisar('err', this.textoError(e, 'Error al cargar áreas')); }
     });
   }
 
@@ -81,34 +81,35 @@ export class AreasComponent implements OnInit {
 
   guardarClick(): void {
     if (!this.form.nombre.trim()) { this.errorForm.set('Ingrese el nombre del área.'); return; }
-    
+
     this.pedirConfirmacion(this.esNuevo ? '¿Seguro de guardar el área?' : '¿Seguro de modificar el área?', () => this.guardar());
   }
 
   private guardar(): void {
     this.guardando.set(true);
+    const nuevo = this.esNuevo;
     const req: AreaRequest = {
       nombre: this.form.nombre.trim(),
       observacion: this.form.observacion.trim() || null
     };
 
-    const op$ = this.esNuevo ? this.svc.crear(req) : this.svc.modificar(this.seleccionada!.codar, req);
+    const op$ = nuevo ? this.svc.crear(req) : this.svc.modificar(this.seleccionada!.codar, req);
     op$.subscribe({
-      next: () => {
+      next: (r) => {
         this.guardando.set(false);
         this.cerrar();
-        this.avisar('ok', this.esNuevo ? 'Área registrada.' : 'Área modificada.');
-        this.cargar(this.esNuevo ? 0 : this.pagina());
+        this.avisar('ok', r.mensaje);              // mensaje que viene del backend
+        this.cargar(nuevo ? 0 : this.pagina());
       },
-      error: (e) => { this.guardando.set(false); this.errorForm.set(e?.error ?? 'Error al guardar'); }
+      error: (e) => { this.guardando.set(false); this.errorForm.set(this.textoError(e, 'Error al guardar')); }
     });
   }
 
   pedirBaja(a: AreaDto): void {
     this.pedirConfirmacion('¿Seguro de dar de baja al Área?', () => {
       this.svc.darDeBaja(a.codar).subscribe({
-        next: () => { this.avisar('ok', 'Área dada de baja.'); this.cargar(this.pagina()); },
-        error: (err) => this.avisar('err', err?.error ?? 'Error')
+        next: (r) => { this.avisar('ok', r.mensaje); this.cargar(this.pagina()); },
+        error: (err) => this.avisar('err', this.textoError(err, 'Error'))
       });
     });
   }
@@ -116,8 +117,8 @@ export class AreasComponent implements OnInit {
   pedirHabilitar(a: AreaDto): void {
     this.pedirConfirmacion('¿Seguro de Habilitar al Área?', () => {
       this.svc.habilitar(a.codar).subscribe({
-        next: () => { this.avisar('ok', 'Área habilitada.'); this.cargar(this.pagina()); },
-        error: (err) => this.avisar('err', err?.error ?? 'Error')
+        next: (r) => { this.avisar('ok', r.mensaje); this.cargar(this.pagina()); },
+        error: (err) => this.avisar('err', this.textoError(err, 'Error'))
       });
     });
   }
@@ -126,4 +127,11 @@ export class AreasComponent implements OnInit {
   pedirConfirmacion(mensaje: string, accion: () => void): void { this.confirmacion.set({ mensaje, accion }); }
   confirmarAceptar(): void { const c = this.confirmacion(); this.confirmacion.set(null); c?.accion(); }
   private avisar(tipo: 'ok' | 'err', texto: string): void { this.mensaje.set({ tipo, texto }); setTimeout(() => this.mensaje.set(null), 4000); }
+
+  // El backend puede devolver el error como texto o como objeto { message }
+  private textoError(e: any, porDefecto: string): string {
+    const cuerpo = e?.error;
+    if (typeof cuerpo === 'string' && cuerpo.trim()) return cuerpo;
+    return cuerpo?.message ?? cuerpo?.mensaje ?? porDefecto;
+  }
 }

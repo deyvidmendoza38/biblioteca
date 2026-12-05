@@ -52,10 +52,10 @@ export class PersonaService {
   }
 
   actualizarFoto(codper: number, archivo: File): Observable<PersonaDto> {
-    const fd = new FormData();
-    fd.append('archivo', archivo);
-    return this.http.post<PersonaDto>(`${this.base}/${codper}/foto`, fd);
-  }
+  const fd = new FormData();
+  fd.append('foto', archivo);
+  return this.http.post<PersonaDto>(`${this.base}/${codper}/foto`, fd);
+}
 
   asignarAcceso(codper: number, req: AccesoRequest): Observable<PersonaDto> {
     return this.http.post<PersonaDto>(`${this.base}/${codper}/acceso`, req);

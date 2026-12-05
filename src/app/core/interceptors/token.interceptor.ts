@@ -9,10 +9,22 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const token = auth.getToken();
 
-  const peticion =
-    token && !req.url.includes('/auth/')
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+  // Encabezados que se agregan a la petición
+  const headers: Record<string, string> = {};
+
+  // Evita la página de aviso de ngrok (solo cuando el backend está en ngrok)
+  if (req.url.includes('ngrok')) {
+    headers['ngrok-skip-browser-warning'] = '1';
+  }
+
+  // Token JWT (excepto en las rutas /auth/)
+  if (token && !req.url.includes('/auth/')) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const peticion = Object.keys(headers).length > 0
+    ? req.clone({ setHeaders: headers })
+    : req;
 
   return next(peticion).pipe(
     catchError((err) => {

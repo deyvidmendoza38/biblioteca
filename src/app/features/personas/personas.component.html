@@ -47,7 +47,7 @@
       <thead>
         <tr>
           <th style="width:70px">Foto</th>
-          <th>Apellidos y Nombres</th>
+          <th>Apellidos y Nombre</th>
           <th class="centro">Estado</th>
           <th class="centro" title="Modificar">M</th>
           <th class="centro" title="Baja (eliminar)">B</th>
@@ -62,7 +62,7 @@
             <td>
               <div class="avatar">
                 @if (foto(p); as src) {
-                  <img [src]="src" alt="Foto de {{ p.nombre }}" />
+                  <img [appFoto]="src" alt="Foto de {{ p.nombre }}" />
                 } @else {
                   <i class="bi bi-person-fill"></i>
                 }
@@ -176,7 +176,7 @@
             <span class="form-label d-block">Foto</span>
             <div class="foto-fila">
               <div class="avatar grande">
-                @if (fotoPreview) { <img [src]="fotoPreview" alt="Vista previa" /> } @else if (inicial()) { {{ inicial() }} } @else { <i class="bi bi-person-fill"></i> }
+                @if (fotoPreview) { <img [appFoto]="fotoPreview" alt="Vista previa" /> } @else if (inicial()) { {{ inicial() }} } @else { <i class="bi bi-person-fill"></i> }
               </div>
               <input class="form-control" readonly [value]="fotoFile ? fotoFile.name : ''" placeholder="Sin foto nueva" />
               <label class="btn btn-outline-secondary mb-0">
@@ -250,7 +250,7 @@
       <div class="dialogo-cab">Datos de la Persona</div>
       <div class="dialogo-cuerpo ver">
         <div class="avatar grande">
-          @if (foto(seleccionada); as src) { <img [src]="src" alt="Foto" /> } @else { <i class="bi bi-person-fill"></i> }
+          @if (foto(seleccionada); as src) { <img [appFoto]="src" alt="Foto" /> } @else { <i class="bi bi-person-fill"></i> }
         </div>
         <dl>
           <dt>Código</dt><dd>{{ seleccionada.codper }}</dd>

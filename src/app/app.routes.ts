@@ -20,7 +20,7 @@ export const routes: Routes = [
     path: '',
     component: MainLayoutComponent,
     children: [
-      // B-20 es la pantalla por defecto del sitio (para volver al dashboard, cambia 'busqueda' por 'dashboard')
+    
       { path: '', redirectTo: 'busqueda', pathMatch: 'full' },
       ...areasRoutes,
       ...dashboardRoutes,

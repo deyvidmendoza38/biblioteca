@@ -6,11 +6,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { MenuService } from '../../core/services/menu.service';
 import { PersonaService } from '../../core/services/persona.service';
 import { MenuDto, RolDto } from '../../core/models/api-response.model';
+import { FotoDirective } from '../../shared/foto/foto.directive';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, FormsModule],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, FormsModule, FotoDirective],
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.css']
 })

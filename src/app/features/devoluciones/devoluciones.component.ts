@@ -15,7 +15,7 @@ import { hoy, msgError, rangoPaginas } from '../../shared/utils';
 export class DevolucionesComponent implements OnInit {
   readonly TAM = 15;
 
-  /** Préstamos activos traídos del servidor (el filtro Prestados/Devueltos se aplica aquí). */
+  
   todos = signal<PrestamoDto[]>([]);
   pagina = signal(0);
   seleccionado = signal<PrestamoDto | null>(null);
@@ -28,7 +28,7 @@ export class DevolucionesComponent implements OnInit {
   ffin = '';
   estudiante = '';
   nroPrestamo: number | null = null;
-  modo = signal<'P' | 'D'>('P'); // P = prestados, D = devueltos
+  modo = signal<'P' | 'D'>('P');
 
   private pendiente = (p: PrestamoDto) => (p.detalles ?? []).some((d) => d.estado === 1);
 

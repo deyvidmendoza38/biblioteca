@@ -13,3 +13,8 @@ export interface AutorRequest {
   am: string | null;
   genero: string;
 }
+
+export interface RespuestaMensaje<T> {
+  mensaje: string;
+  datos: T;
+}

@@ -11,10 +11,10 @@ interface Config {
   derTitulo: string;
   izqCol: string;
   derCol: string;
-  izqPath: string; // endpoint de la lista izquierda
-  izqKey: string; // campo id en la lista izquierda
-  derKey: string; // campo id en la lista derecha
-  derPath: (id: string | number) => string; // endpoint de la lista derecha y de los cambios
+  izqPath: string; 
+  izqKey: string; 
+  derKey: string;
+  derPath: (id: string | number) => string;
 }
 
 const CONFIGS: Record<Tipo, Config> = {
